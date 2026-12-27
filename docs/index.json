@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Guanzhao mode asker Ultra",
+    "zh": "观照模式追问器 Ultra"
+  },
+  "plugins": [
+    {
+      "name": "dsh-guanzhao-mode-ask-ultra",
+      "title": {
+        "en": "Guanzhao mode asker Ultra",
+        "zh": "观照模式追问器 Ultra"
+      },
+      "description": {
+        "en": "Three tiers of reflection: /guanzhao (three questions), /shenzhao (Wu v9.0 short, ≤300 chars), and full seven layers on explicit request. Asks; never judges.",
+        "zh": "三档观照：/guanzhao 三问照出隐含立场、未言明前提与受益方；/shenzhao 用悟V9.0 深照（短版 ≤300 字）；显式说「完整/逐层/展开全部」才输出完整七层。只做观照，不下真假结论。"
+      },
+      "icon": "icons/guanzhao-mode-ask-ultra.svg",
+      "author": "ichuifeng",
+      "homepage": "https://github.com/ichuifeng/guanzhao-mode-ask-ultra#readme",
+      "repository": {
+        "url": "https://github.com/ichuifeng/guanzhao-mode-ask-ultra",
+        "directory": "dsh-plugin"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798346758,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/ichuifeng/guanzhao-mode-ask-ultra",
+            "commit": "513bac19584ae91a822e8fec0ef98a32093efdd4",
+            "path": "dsh-plugin"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}

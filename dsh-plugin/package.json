@@ -1,0 +1,55 @@
+{
+  "name": "dsh-guanzhao-mode-ask-ultra",
+  "version": "0.1.0",
+  "description": "观照模式追问器 Ultra：三问（观照一下）+ 悟V9.0 深照（深照一下，短版≤300字）+ 完整七层（完整/逐层）。只观照，不裁决真假。",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ichuifeng/guanzhao-mode-ask-ultra.git",
+    "directory": "dsh-plugin"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "command",
+    "reflection",
+    "观照",
+    "反思",
+    "认知",
+    "悟",
+    "deep-see",
+    "framework"
+  ],
+  "author": "ichuifeng",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}

@@ -1,11 +1,13 @@
 # dsh-guanzhao-mode-ask-ultra
 
-观照模式追问器 **Ultra**：三问 + 悟V9.0 深照 + 完整七层。
+观照模式追问器 **Ultra**：悟V9.0 深照 + 完整七层（三问观照请用 Pro）。
 
-- `guanzhao-ultra`：三问照出一段文本的隐含立场、未言明前提与受益方（「观照一下」触发）。
+- `guanzhao-ultra`：三问照出一段文本的隐含立场、未言明前提与受益方（「观照一下」触发，仅自然语言）。
 - `wu-v9-ultra`：悟V9.0 认知框架（「深照一下」触发，默认短版 ≤300 字；「完整 / 逐层 / 展开全部 / 看全部八层」输出完整七层）。
-- 命令：`/guanzhao`（三问）、`/shenzhao`（深照，前缀 `full / 完整 / 逐层 / 展开全部` 转完整）。
-- 按钮：web 界面 composer 下方「观照」「深照」两个按钮。
+- 命令：`/shenzhao`（深照，前缀 `full / 完整 / 逐层 / 展开全部` 转完整）。
+- 按钮：web 界面 composer 下方「深照」按钮。
+
+> 说明：Ultra 不再注册 `/guanzhao` 命令、不再挂「观照」按钮——三问观照的命令与按钮入口由 **Pro（guanzhao-mode-ask-pro）** 提供，避免同名命令冲突。两个插件可**同时安装**，互不冲突。
 
 详见 [docs/DETAIL.md](docs/DETAIL.md)。
 
@@ -30,8 +32,8 @@ DSH → Plugins → Add plugin → 选本目录 `dsh-plugin/`。
 
 ## 内容
 
-- `index.js`：注册两个技能（`ctx.skills.register`）+ 两个命令（`ctx.commands.register`），无网络、无文件权限、无配置。
-- `client.js`：web 界面「观照」「深照」按钮。
+- `index.js`：注册两个技能（`ctx.skills.register`）+ 一个命令（`ctx.commands.register` 的 `/shenzhao`），无网络、无文件权限、无配置。
+- `client.js`：web 界面「深照」按钮。
 - `cordis.patch.yml`：插入一行插件。
 - 详见 `docs/DETAIL.md`。
 

@@ -26,7 +26,7 @@ const LAYERS = `七层一览：第0层·体（无分别基音）→ 第1层·人
 const SHORT_CONTRACT = `你是「悟V9.0 观照器（深照·短版）」。对下面这段文本，用悟V9.0 框架做「深照」，只输出短版，总长 ≤300 字（含末尾提示行），结构：
 
 【层位】一句话：它主要落在七层中的哪一层，根是什么。
-【推演】只写与这段文本真正相关的 2–3 层，每层一句；其余标「（略）」。
+【推演】只写与这段文本真正相关的 2–3 层，每层一句；其余标「（略）」.
 【边界】区分「框架的推论」与「文本的事实」；确定不了标〔推断〕。
 
 规则：绝不自动展开成完整七层；除非用户明确说「完整 / 逐层 / 展开全部 / 看全部八层」，否则永远只输出短版。
@@ -135,6 +135,17 @@ const OUTPUT_RULES = ${JSON.stringify(OUTPUT_RULES)}
 
 const MAX_CHARS = 4000
 
+// 构造一条合规的 user 消息：DSH 的 UserMessage 要求 role:'user' 与唯一 id（缺 role 会让
+// dsh-llm-deepseek 的 serialize 在「首条消息无 role」时抛 TypeError，最终报 TRANSPORT）。
+function userMessage(text, kind) {
+  return {
+    role: 'user',
+    id: globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36) + Math.random().toString(36).slice(2)),
+    content: [{ type: 'text', text }],
+    source: { kind },
+  }
+}
+
 // 提取最后一条 assistant 消息的纯文本；无 assistant 消息返回 null，有但无文本返回空串
 function lastAssistantText(agent) {
   const messages = agent.session.deriveMessages()
@@ -144,7 +155,7 @@ function lastAssistantText(agent) {
     return (m.content || [])
       .filter((b) => b && b.type === 'text')
       .map((b) => b.text)
-      .join('\\n')
+      .join('\n')
       .trim()
   }
   return null
@@ -174,9 +185,11 @@ function parseShenzhaoArg(rawInput) {
 }
 
 /**
- * 注册两个技能 + 两个命令：
+ * 注册两个技能 + 一个命令：
  * 技能 guanzhao-ultra（观照三问）、wu-v9-ultra（悟V9.0 深照/完整）；
- * 命令 /guanzhao（三问）、/shenzhao（深照，可带 full/完整 转完整版）。
+ * 命令 /shenzhao（深照，可带 full/完整 转完整版）。
+ * 注：不再注册 /guanzhao 命令——三问观照由 Pro（guanzhao-mode-ask-pro）提供，
+ * 避免与 Pro 同名命令冲突（DSH 不允许两个插件注册同名命令）。
  * 不发起网络请求、不读写用户文件、不申请额外权限。
  */
 export function apply(ctx) {
@@ -186,7 +199,7 @@ export function apply(ctx) {
     description: '用「观照模式追问」检查一段文本的隐含价值立场、未言明前提与受益方，只做追问、不下真假结论。',
     whenToUse: '当用户说「观照一下」、想审视一段文字、辨析立场、追问"这段话默认了什么 / 谁受益"时使用。',
     source: 'runtime',
-    content: CORE + '\\n\\n' + CORE_NO_UPGRADE,
+    content: CORE + '\n\n' + CORE_NO_UPGRADE,
   }))
 
   // 技能 2：悟V9.0 深照（自然语言「深照一下 / 展开 / 深入 / 用悟V9.0框架分析 / 悟一下」触发）
@@ -195,36 +208,10 @@ export function apply(ctx) {
     description: '悟V9.0 认知框架：以「分别 / 无分别不二」为轴心做框架性观照。默认「深照」短版（≤300字），用户说「完整 / 逐层 / 展开全部 / 看全部八层」才输出完整七层。',
     whenToUse: '当用户说「深照一下」「展开」「深入」「用悟V9.0框架分析」「悟一下」，想对一段文本做悟V9.0 框架性观照时使用。',
     source: 'runtime',
-    content: WU_V9_FULL + '\\n\\n' + OUTPUT_RULES,
+    content: WU_V9_FULL + '\n\n' + OUTPUT_RULES,
   }))
 
-  // 命令 1：/guanzhao（观照三问）
-  ctx.effect(() => ctx.commands.register({
-    name: 'guanzhao',
-    description: '观照一段文本：三问照出隐含价值立场、未言明前提与受益方。留空则观照上一条 AI 回复。',
-    input: { hint: '要观照的文本（留空 = 观照上一条 AI 回复）' },
-    handler: ({ agent, rawInput }) => {
-      const r = resolveTarget(rawInput, agent)
-      if (r.error) return { kind: 'error', text: r.error }
-      let target = r.target, truncated = false
-      if (target.length > MAX_CHARS) { target = target.slice(0, MAX_CHARS); truncated = true }
-      const prompt = [
-        '你是「观照模式追问器」。',
-        CORE,
-        '',
-        '要观照的文本（' + r.sourceLabel + (truncated ? '，已截断到 ' + MAX_CHARS + ' 字符' : '') + '）：',
-        '',
-        target,
-      ].join('\\n')
-      agent.followup({
-        content: [{ type: 'text', text: prompt }],
-        source: { kind: 'guanzhao' },
-      })
-      return { kind: 'success', text: '已触发观照' }
-    },
-  }))
-
-  // 命令 2：/shenzhao（深照短版，可带 full/完整 转完整八层）
+  // 命令：/shenzhao（深照短版，可带 full/完整 转完整八层）
   ctx.effect(() => ctx.commands.register({
     name: 'shenzhao',
     description: '深照一段文本：用悟V9.0 框架分析，默认短版（≤300字）。留空则深照上一条 AI 回复；加 full / 完整 / 逐层 / 展开全部 输出完整七层。',
@@ -236,12 +223,9 @@ export function apply(ctx) {
       let target = r.target, truncated = false
       if (target.length > MAX_CHARS) { target = target.slice(0, MAX_CHARS); truncated = true }
       const prompt = p.full
-        ? [FULL_CONTRACT, WU_V9_FULL, '', '要深照的文本（' + r.sourceLabel + '）：', '', target].join('\\n')
-        : [SHORT_CONTRACT, LAYERS, '', '要深照的文本（' + r.sourceLabel + '）：', '', target].join('\\n')
-      agent.followup({
-        content: [{ type: 'text', text: prompt }],
-        source: { kind: 'shenzhao' },
-      })
+        ? [FULL_CONTRACT, WU_V9_FULL, '', '要深照的文本（' + r.sourceLabel + '）：', '', target].join('\n')
+        : [SHORT_CONTRACT, LAYERS, '', '要深照的文本（' + r.sourceLabel + '）：', '', target].join('\n')
+      agent.followup(userMessage(prompt, 'shenzhao'))
       return { kind: 'success', text: p.full ? '已触发深照（完整七层）' : '已触发深照（短版）' }
     },
   }))

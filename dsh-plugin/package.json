@@ -1,7 +1,7 @@
 {
   "name": "dsh-guanzhao-mode-ask-ultra",
-  "version": "0.1.0",
-  "description": "观照模式追问器 Ultra：三问（观照一下）+ 悟V9.0 深照（深照一下，短版≤300字）+ 完整七层（完整/逐层）。只观照，不裁决真假。",
+  "version": "0.1.2",
+  "description": "观照模式追问器 Ultra：悟V9.0 深照（深照一下，短版≤300字）+ 完整七层（完整/逐层）。DSH 插件（2 技能 + /shenzhao 命令 + 深照按钮）；三问观照请用 Pro。只观照，不裁决真假。",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ichuifeng/guanzhao-mode-ask-ultra.git",
@@ -49,7 +49,9 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   }
 }

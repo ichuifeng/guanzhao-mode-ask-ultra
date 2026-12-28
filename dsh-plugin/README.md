@@ -24,7 +24,7 @@
 
 ### 方式二：npm
 
-发布到 npm 后，按包名 `dsh-guanzhao-mode-ask-ultra` 安装。
+已发布到 npm：`dsh-guanzhao-mode-ask-ultra`（latest 0.1.2），按包名安装即可。
 
 ### 方式三：本地目录（开发者）
 

@@ -1,3 +1,5 @@
+> ⚠️ **本仓库已退役（deprecated）。** Ultra 的「深照 / 完整七层」能力已并入 [guanzhao-mode-ask](https://github.com/ichuifeng/guanzhao-mode-ask) v2.0.0（`/shenzhao` 命令 +「深照」按钮都在那里）。请改装原版；本仓库保留存档，不再更新。
+
 # 观照模式追问器 Ultra · GuanZhao Mode Asker Ultra
 
 **深照（悟V9.0 短版 ≤300 字）→ 完整七层。三问观照请用 Pro。**
